@@ -124,6 +124,37 @@ function visibleControl(reel, action) {
   if ((watch && action !== 'captions') || target.getClientRects().length) return target;
 }
 
+function likeCount(reel, button) {
+  if (!button) return;
+  const label = button.closest('label')?.querySelector('.ytAttributedStringHost, .yt-core-attributed-string') ??
+    button.querySelector('.ytSpecButtonShapeNextButtonTextContent, .yt-spec-button-shape-next__button-text-content, #text') ??
+    button;
+  if (label.childElementCount === 0) {
+    const text = label.textContent.trim();
+    if (/^\p{Nd}/u.test(text)) return text;
+  }
+
+  // Watch names the number of other people who liked the video in both toggle
+  // states. Shorts can spell out an abbreviated total in its accessible name.
+  if (reel.kind !== 'video') return;
+  const numbers = button.getAttribute('aria-label')?.match(/\p{Nd}+(?:[.,'’٬\s]\p{Nd}+)*/gu);
+  if (numbers?.length !== 1) return;
+  const count = numbers[0];
+  const digits = count.replace(/\P{Nd}/gu, '');
+  const pressed = button.getAttribute('aria-pressed') === 'true';
+  if (digits.length < 4 && !pressed) return count;
+  const locale = button.ownerDocument.documentElement.lang || undefined;
+  let value = Number(digits);
+  if (Number.isNaN(value)) {
+    const localDigits = Array.from(new Intl.NumberFormat(locale, { useGrouping: false }).format(9876543210)).reverse();
+    value = Number(Array.from(digits, digit => localDigits.indexOf(digit)).join(''));
+  }
+  if (!Number.isSafeInteger(value) || value < 0) return count;
+  return new Intl.NumberFormat(locale, {
+    notation: 'compact', maximumFractionDigits: 1,
+  }).format(pressed ? value + 1 : value);
+}
+
 function metadata(reel) {
   const watch = reel.kind === 'video';
   const overlay = watch ? reel.viewer.querySelector('ytd-watch-metadata')
@@ -142,6 +173,7 @@ function metadata(reel) {
 
 export const youtubePlayer = {
   control: visibleControl,
+  likeCount,
   liked: (button) => button?.getAttribute('aria-pressed') === 'true',
   playbackKey: youtubePlaybackKey,
   isCurrent(reel) {
