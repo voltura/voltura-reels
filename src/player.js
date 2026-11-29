@@ -1421,9 +1421,11 @@ export class ReelPlayer {
       const button = this.get(action);
       button.hidden = !isEnabled(native);
       if (['like', 'comments', 'share'].includes(action)) {
-        const count = native?.localName !== 'ytd-comments' && native?.textContent.trim();
+        const count = this.isYouTube && action === 'like'
+          ? this.platform.likeCount(this.reel, native)
+          : native?.localName !== 'ytd-comments' && native?.textContent.trim();
         let number = button.querySelector('.count');
-        if (count && /^\d[\d\s.,]*\s*[\p{L}]*$/u.test(count)) {
+        if (count && /^\p{Nd}[\p{Nd}\s.,'’٬٫]*[\p{L}\p{M}]*\.?$/u.test(count)) {
           if (!number) {
             number = document.createElement('span');
             number.className = 'count';

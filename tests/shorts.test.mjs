@@ -136,6 +136,51 @@ test('Shorts like state follows the native toggle', () => {
   assert.equal(youtubePlayer.liked(button), false);
 });
 
+test('Watch displays the visible like total or the accessible total when digits animate', () => {
+  const watch = { kind: 'video' };
+  const counter = { childElementCount: 0, textContent: '87' };
+  let name = 'like this video along with 86 other people';
+  let pressed = true;
+  const button = {
+    closest: () => null,
+    querySelector: () => counter,
+    getAttribute: key => key === 'aria-pressed' ? String(pressed) : name,
+    ownerDocument: { documentElement: { lang: 'en' } },
+  };
+  assert.equal(youtubePlayer.likeCount(watch, button), '87');
+  counter.childElementCount = 1;
+  counter.textContent = '12345678901234567890123456789'.repeat(2);
+  assert.equal(youtubePlayer.likeCount(watch, button), '87');
+  pressed = false;
+  assert.equal(youtubePlayer.likeCount(watch, button), '86');
+  name = 'Gilla videon tillsammans med ytterligare 0 personer';
+  assert.equal(youtubePlayer.likeCount(watch, button), '0');
+  name = 'like this video along with 123,456 other people';
+  assert.equal(youtubePlayer.likeCount(watch, button), '123.5K');
+  name = 'إبداء الإعجاب بالفيديو مع ٨٦ مستخدمًا آخر';
+  button.ownerDocument.documentElement.lang = 'ar-EG';
+  assert.equal(youtubePlayer.likeCount(watch, button), '٨٦');
+  pressed = true;
+  assert.equal(youtubePlayer.likeCount(watch, button), '٨٧');
+  name = 'Like this video';
+  assert.equal(youtubePlayer.likeCount(watch, button), undefined);
+  assert.equal(youtubePlayer.likeCount(watch, null), undefined);
+});
+
+test('Shorts reads the compact like count from the label surrounding the native button', () => {
+  const short = { kind: 'short' };
+  const counter = { childElementCount: 0, textContent: '1.4K' };
+  const button = {
+    childElementCount: 1,
+    closest: () => ({ querySelector: () => counter }),
+    querySelector: () => null,
+    getAttribute: () => 'like this video along with 1.4 thousand other people',
+  };
+  assert.equal(youtubePlayer.likeCount(short, button), '1.4K');
+  counter.textContent = 'Like';
+  assert.equal(youtubePlayer.likeCount(short, button), undefined);
+});
+
 test('Watch playback rejects stale media, ads, and live streams when the renderer is reused', () => {
   const media = { readyState: 2, videoWidth: 1920, duration: 600, currentSrc: 'blob:watch' };
   let id = 'J2Uke7xf948';
