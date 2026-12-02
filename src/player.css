@@ -722,7 +722,7 @@ svg {
   position: fixed;
   top: 76px;
   /* Keep the same offset when Facebook adds or removes a viewport scrollbar. */
-  left: max(12px, calc(100vw - 72px));
+  left: max(12px, min(100vw - 72px, var(--reel-launch-center, 100vw) - 22px));
   z-index: 2147483647;
   width: 44px;
   height: 44px;
