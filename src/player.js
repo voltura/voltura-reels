@@ -596,6 +596,7 @@ export class ReelPlayer {
     this.fallbackMuted = undefined;
     this.volume = undefined;
     this.requestedTime = undefined;
+    this.pointerInteraction = false;
     this.active = true;
     this.documentRoot.setAttribute(fullscreenAttribute, this.isYouTube ? this.reel.kind : '');
     this.launch.hidden = true;
@@ -1926,7 +1927,14 @@ export class ReelPlayer {
   }
 
   connectKeys() {
-    let youtubeSpace;
+    let spaceAction;
+    this.on(window, 'pointerdown', (event) => {
+      if (!this.active || event.button !== 0) return;
+      if (event.composedPath().includes(this.stage) ||
+          (event.target instanceof Element && event.target.closest(`[${storyActionAttribute}]`))) {
+        this.pointerInteraction = true;
+      }
+    }, { capture: true });
     const actions = {
       k: () => this.togglePlay(),
       m: () => this.get('mute').click(),
@@ -1952,8 +1960,8 @@ export class ReelPlayer {
       'keydown',
       (event) => {
         if (event.key === ' ') {
-          if (!event.repeat) youtubeSpace = undefined;
-          else if (youtubeSpace) {
+          if (!event.repeat) spaceAction = undefined;
+          else if (spaceAction) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;
@@ -1961,6 +1969,7 @@ export class ReelPlayer {
         }
         if (event.ctrlKey || event.metaKey || event.isComposing) return;
         if (this.active && event.key === 'Tab') {
+          this.pointerInteraction = false;
           this.stage.classList.remove('pointer-controls');
           this.reveal();
           return;
@@ -1976,19 +1985,11 @@ export class ReelPlayer {
           );
         const focus = this.ui.activeElement;
         const key = event.key.toLowerCase();
-        if (this.isYouTube && this.active && key === ' ' && !event.altKey) {
-          if (event.repeat || (editable && !focus)) return;
-          const control = focus?.matches('button,a,input,[role="slider"]');
-          youtubeSpace = control ? 'control' : 'playback';
-          event.stopImmediatePropagation();
-          if (!control) {
-            event.preventDefault();
-            this.togglePlay();
-            this.reveal();
-          }
-          return;
-        }
-        if (this.active && (key === 'enter' || key === ' ') && event.target instanceof Element) {
+        if (
+          this.active &&
+          (key === 'enter' || (key === ' ' && !this.pointerInteraction)) &&
+          event.target instanceof Element
+        ) {
           const action = event.target.closest(`[${storyActionAttribute}]`)?.getAttribute(storyActionAttribute);
           if (action === 'share') {
             event.preventDefault();
@@ -1996,6 +1997,20 @@ export class ReelPlayer {
             if (!event.repeat) void this.openNativePanel('share');
           }
           if (action) return;
+        }
+        if (this.active && key === ' ' && !event.altKey) {
+          if (event.repeat || (editable && !focus?.matches('input[type="range"]'))) return;
+          // Pointer users keep the playback shortcut. Tab restores native control activation.
+          const control = !this.pointerInteraction && focus?.matches('button,a,input,[role="slider"]');
+          if (control && !this.isYouTube) return;
+          spaceAction = control ? 'control' : 'playback';
+          event.stopImmediatePropagation();
+          if (!control) {
+            event.preventDefault();
+            this.togglePlay();
+            this.reveal();
+          }
+          return;
         }
         if (key === 'f' && !event.altKey && !event.shiftKey) {
           if (editable && !(this.active && focus?.matches('input[type="range"]'))) return;
@@ -2054,8 +2069,6 @@ export class ReelPlayer {
             else if (event.shiftKey) this.step(direction * 5);
             else this.startHold(key, direction * 0.1);
           }
-        } else if (!event.altKey && key === ' ' && !focus?.matches('button,a')) {
-          if (!event.repeat) this.togglePlay();
         } else if (!event.altKey && Object.hasOwn(actions, key)) {
           if (!event.repeat) actions[key]();
         } else {
@@ -2067,13 +2080,13 @@ export class ReelPlayer {
       },
       { capture: true },
     );
-    // YouTube can toggle playback on release. Keep native activation for Voltura controls.
+    // Keep host shortcuts out of the rest of the Space sequence, including YouTube's keyup handler.
     for (const type of ['keypress', 'keyup']) {
       this.on(window, type, (event) => {
-        if (event.key !== ' ' || !youtubeSpace) return;
-        if (youtubeSpace === 'playback') event.preventDefault();
+        if (event.key !== ' ' || !spaceAction) return;
+        if (spaceAction === 'playback') event.preventDefault();
         event.stopImmediatePropagation();
-        if (type === 'keyup') youtubeSpace = undefined;
+        if (type === 'keyup') spaceAction = undefined;
       }, { capture: true });
     }
     this.on(window, 'keyup', (event) => {
