@@ -16,6 +16,8 @@ Watch Facebook Reels, photo and video Stories, and YouTube videos and Shorts ful
 
 ## Using the player
 
+The Reel Player icon fades out after 2.5 seconds. Move the pointer over the video or Story to show it again. You can also press **F** while the icon is hidden.
+
 ### Facebook
 
 Open a Facebook reel or Story and select the **Reel Player icon** or press **F**. Move the pointer to reveal the controls. Hover over a button to see its keyboard shortcuts. Press **F** again or press **Esc** to leave fullscreen.
@@ -33,6 +35,8 @@ YouTube support requires **1.2.0 or later**. Open Voltura Reel Player from the C
 Seek, adjust speed, loop a segment, zoom, or move between Shorts in fullscreen. Captions, paused-frame saving, Like, Dislike, Comments, Share, and Subscribe are available when YouTube offers them. Comments, Share, and Subscribe return to the YouTube page. You can turn off YouTube access from the same popup.
 
 ### Playback preferences
+
+With **Fade on idle**, the video title and creator details fade out with the zoom controls. Move the pointer to bring them back. Use the eye button or press **H** to keep overlays hidden even when you move the pointer.
 
 To repeat a segment, drag the range handles or Shift-drag on the timeline, then turn on Repeat. Open the extension from Chrome’s toolbar to change your preferences.
 

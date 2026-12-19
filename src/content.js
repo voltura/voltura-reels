@@ -1,8 +1,23 @@
 import { ReelPlayer } from './player.js';
-import { findPlayback, findStoryGate, playbackRoute } from './facebook.js';
+import { findPlayback, findStoryGate, playbackRoute, reelControl } from './facebook.js';
 
 let player;
 let pending;
+
+function positionLauncher(reel) {
+  if (reel?.kind === 'reel' && !player.active) {
+    const arrow = reelControl(reel, 'previous') ?? reelControl(reel, 'next');
+    if (arrow?.checkVisibility({ visibilityProperty: true })) {
+      const { left, right, width } = arrow.getBoundingClientRect();
+      // Facebook moves the reel navigation inward when the side panel takes up space.
+      if (width > 0 && left >= reel.wrapper.getBoundingClientRect().right && innerWidth - right > width) {
+        player.host.style.setProperty('--reel-launch-center', `${(left + right) / 2}px`);
+        return;
+      }
+    }
+  }
+  player.host.style.removeProperty('--reel-launch-center');
+}
 
 function refresh() {
   pending = undefined;
@@ -15,6 +30,7 @@ function refresh() {
   const gate = kind === 'story' ? findStoryGate() : null;
   const reel = gate ? null : findPlayback(kind);
   if (gate || reel) player ??= new ReelPlayer(schedule);
+  if (player) positionLauncher(reel);
   if (gate) player.showStoryGate(gate);
   else if (reel) player.update(reel);
   else player?.waitForPlayback();
@@ -44,10 +60,14 @@ observer.observe(document.documentElement, {
   childList: true,
   characterData: true,
   attributes: true,
-  attributeFilter: ['src', 'srcset', 'loop', 'disabled', 'aria-disabled', 'aria-pressed', 'aria-label'],
+  attributeFilter: ['src', 'srcset', 'loop', 'disabled', 'aria-disabled', 'aria-expanded', 'aria-pressed', 'aria-label'],
 });
 navigation.addEventListener('currententrychange', schedule);
 window.addEventListener('resize', schedule);
+document.addEventListener('transitionend', (event) => {
+  if (player && !player.active && playbackRoute(location) === 'reel' &&
+      /^(width|flex-basis|left|right|transform)$/.test(event.propertyName)) schedule();
+}, true);
 document.addEventListener('scroll', schedule, { capture: true, passive: true });
 document.addEventListener('loadedmetadata', schedule, true);
 document.addEventListener('load', (event) => {
