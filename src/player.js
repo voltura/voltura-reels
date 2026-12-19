@@ -57,6 +57,9 @@ export class ReelPlayer {
     this.schedule = schedule;
     this.platform = platform;
     this.isYouTube = platform !== facebookPlayer;
+    this.dialogSelector = this.isYouTube
+      ? 'dialog[open], [role="dialog"], ytd-popup-container tp-yt-paper-dialog'
+      : 'dialog[open], [role="dialog"][aria-modal="true"]';
     this.documentRoot = document.documentElement;
     this.host = document.createElement('voltura-reel-player');
     this.host.dataset.skin = defaultTheme;
@@ -91,6 +94,7 @@ export class ReelPlayer {
     this.panY = 0;
     this.connect();
     this.documentRoot.append(this.host);
+    this.revealLauncher();
     this.setLanguage();
     chrome.storage.local
       .get([themeKey, languageKey, ...playbackKeys])
@@ -531,6 +535,7 @@ export class ReelPlayer {
 
   enter() {
     if (!this.canEnter()) return;
+    this.restoreLaunchFocus = this.launch.matches(':focus-visible');
     if (this.storyGate) {
       this.openStoryFullscreen(this.storyGate);
       return;
@@ -593,6 +598,8 @@ export class ReelPlayer {
   }
 
   startPlayback() {
+    clearTimeout(this.launchTimer);
+    this.launch.classList.add('idle');
     this.fallbackMuted = undefined;
     this.volume = undefined;
     this.requestedTime = undefined;
@@ -646,7 +653,7 @@ export class ReelPlayer {
     this.setStoryActions();
     this.documentRoot.removeAttribute(storyActionsIdleAttribute);
     this.documentRoot.removeAttribute(fullscreenAttribute);
-    this.launch.focus({ preventScroll: true });
+    if (this.restoreLaunchFocus) this.launch.focus({ preventScroll: true });
     return document.fullscreenElement === this.documentRoot
       ? document.exitFullscreen().catch(() => {})
       : Promise.resolve();
@@ -654,6 +661,7 @@ export class ReelPlayer {
 
   destroy() {
     void this.leave();
+    clearTimeout(this.launchTimer);
     this.listeners.abort();
     this.mediaListeners?.abort();
     this.host.remove();
@@ -666,6 +674,13 @@ export class ReelPlayer {
     this.noticeTimer = setTimeout(() => {
       notice.hidden = true;
     }, 2000);
+  }
+
+  revealLauncher() {
+    // Keep hidden reserved for unavailable playback so F also works while faded.
+    clearTimeout(this.launchTimer);
+    this.launch.classList.remove('idle');
+    this.launchTimer = setTimeout(() => this.launch.classList.add('idle'), 2500);
   }
 
   reveal() {
@@ -1599,6 +1614,16 @@ export class ReelPlayer {
         this.reveal();
       });
     this.on(this.launch, 'click', () => this.enter());
+    this.on(document, 'pointermove', ({ clientX, clientY, target }) => {
+      if (this.active || this.launch.hidden || document.fullscreenElement) return;
+      const media = this.storyGate?.card ?? this.media;
+      if (!media?.isConnected) return;
+      // Native player overlays can receive movement instead of the video itself.
+      const { left, right, top, bottom } = media.getBoundingClientRect();
+      if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) return;
+      const dialog = target instanceof Element && target.closest(this.dialogSelector);
+      if (!dialog || dialog.contains(media)) this.revealLauncher();
+    }, { capture: true, passive: true });
     click('exit', () => void this.leave());
     click('exit-dock', () => void this.leave());
     click('play', () => this.togglePlay());
@@ -2016,10 +2041,7 @@ export class ReelPlayer {
           if (editable && !(this.active && focus?.matches('input[type="range"]'))) return;
           if (!this.active) {
             if (!this.canEnter()) return;
-            const modal = 'dialog[open], [role="dialog"][aria-modal="true"]';
-            const dialogs = document.querySelectorAll(this.isYouTube
-              ? 'dialog[open], [role="dialog"], ytd-popup-container tp-yt-paper-dialog'
-              : modal);
+            const dialogs = document.querySelectorAll(this.dialogSelector);
             const blocked = Array.from(dialogs).some(
               (dialog) =>
                 !dialog.contains(this.storyGate?.card ?? this.media) &&

@@ -16,6 +16,8 @@ Watch Facebook Reels, photo and video Stories, and YouTube videos and Shorts ful
 
 ## Using the player
 
+The Reel Player icon fades out after 2.5 seconds. Move the pointer over the video or Story to show it again. You can also press **F** while the icon is hidden.
+
 ### Facebook
 
 Open a Facebook reel or Story and select the **Reel Player icon** or press **F**. Move the pointer to reveal the controls. Hover over a button to see its keyboard shortcuts. Press **F** again or press **Esc** to leave fullscreen.

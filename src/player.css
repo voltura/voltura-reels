@@ -82,7 +82,7 @@ svg {
   cursor: grabbing;
 }
 @media (prefers-reduced-motion: reduce) {
-  *:not(.utility-end, .creator),
+  *:not(.launch, .utility-end, .creator),
   *::before,
   *::after {
     transition: none !important;
@@ -105,9 +105,10 @@ svg {
   gap: 6px;
   margin-inline-start: auto;
 }
-:is(#overlay, .utility-end, .creator, .social) {
+:is(.launch, #overlay, .utility-end, .creator, .social) {
   transition: opacity 0.24s;
 }
+.launch.idle:not(:hover, :focus-visible),
 .controls-idle:not(.controls-always) :is(#overlay, .social),
 .controls-idle :is(.utility-end, .creator) {
   opacity: 0;
