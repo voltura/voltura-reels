@@ -34,6 +34,8 @@ Seek, adjust speed, loop a segment, zoom, or move between Shorts in fullscreen. 
 
 ### Playback preferences
 
+With **Fade on idle**, the video title and creator details fade out with the zoom controls. Move the pointer to bring them back. Use the eye button or press **H** to keep overlays hidden even when you move the pointer.
+
 To repeat a segment, drag the range handles or Shift-drag on the timeline, then turn on Repeat. Open the extension from Chrome’s toolbar to change your preferences.
 
 If you’ve used Reel Player, [leave an honest review in the Chrome Web Store](https://chromewebstore.google.com/detail/voltura-reel-player/lmifcnkdamfogmmenenndpccgcbjnedn/reviews). If you run into a problem, [report it here](https://github.com/voltura/voltura-reels/issues).

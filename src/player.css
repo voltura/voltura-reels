@@ -82,7 +82,7 @@ svg {
   cursor: grabbing;
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.utility-end, .creator),
   *::before,
   *::after {
     transition: none !important;
@@ -105,11 +105,11 @@ svg {
   gap: 6px;
   margin-inline-start: auto;
 }
-:is(#overlay, .utility-end, .social) {
+:is(#overlay, .utility-end, .creator, .social) {
   transition: opacity 0.24s;
 }
 .controls-idle:not(.controls-always) :is(#overlay, .social),
-.controls-idle .utility-end {
+.controls-idle :is(.utility-end, .creator) {
   opacity: 0;
   pointer-events: none;
 }
@@ -340,9 +340,6 @@ svg {
   opacity: 1;
   transform: none;
   pointer-events: auto;
-}
-.player-layout:has(.dock.faded) .creator {
-  bottom: 14px;
 }
 .dock-row {
   display: grid;
