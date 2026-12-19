@@ -1,3 +1,13 @@
+/* Match the windowed YouTube edge mask only on the active Facebook Reel. */
+html:not([data-voltura-reel-fullscreen], :fullscreen, :has(:fullscreen))
+  :has(> video[data-voltura-reel-edge]) {
+  background-color: #000 !important;
+
+  & > video[data-voltura-reel-edge] {
+    mask-image: linear-gradient(to left, transparent 1.5px, #000 1.5px) !important;
+  }
+}
+
 html[data-voltura-reel-fullscreen] {
   background: #070909 !important;
   overflow: hidden !important;

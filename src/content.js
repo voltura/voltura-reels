@@ -3,6 +3,7 @@ import { findPlayback, findStoryGate, playbackRoute, reelControl } from './faceb
 
 let player;
 let pending;
+let edgeVideo;
 
 function positionLauncher(reel) {
   if (reel?.kind === 'reel' && !player.active) {
@@ -22,13 +23,19 @@ function positionLauncher(reel) {
 function refresh() {
   pending = undefined;
   const kind = playbackRoute(location);
+  const gate = kind === 'story' ? findStoryGate() : null;
+  const reel = kind && !gate ? findPlayback(kind) : null;
+  const video = reel?.kind === 'reel' ? reel.video : undefined;
+  if (edgeVideo !== video) {
+    edgeVideo?.removeAttribute('data-voltura-reel-edge');
+    edgeVideo = video;
+    edgeVideo?.setAttribute('data-voltura-reel-edge', '');
+  }
   if (!kind) {
     player?.destroy();
     player = undefined;
     return;
   }
-  const gate = kind === 'story' ? findStoryGate() : null;
-  const reel = gate ? null : findPlayback(kind);
   if (gate || reel) player ??= new ReelPlayer(schedule);
   if (player) positionLauncher(reel);
   if (gate) player.showStoryGate(gate);
