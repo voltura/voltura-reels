@@ -1,4 +1,5 @@
 import pageStyles from '../extension/facebook.css';
+import watchStyles from './youtube-watch.css';
 import { shortsEnabled, shortsPath, watchPath } from '../extension/shorts-access.js';
 import { ReelPlayer } from './player.js';
 import { adPlayback, findShortsPlayback, findWatchPlayback, youtubePlayer } from './youtube.js';
@@ -40,7 +41,7 @@ function mountYouTube(route, previousWatch, rememberWatch) {
   const lifetime = new AbortController();
   const { signal } = lifetime;
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync(pageStyles);
+  sheet.replaceSync(watch ? pageStyles + '\n' + watchStyles : pageStyles);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
   let player;
