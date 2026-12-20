@@ -1,7 +1,7 @@
 /* Keep the video and its right edge in the same compositing operation.
    The black backing also covers any gap from fractional player sizing. */
 html:not([data-voltura-reel-fullscreen], :fullscreen, :has(:fullscreen))
-  #movie_player:not(.ytp-fullscreen, .ytp-player-minimized, .ad-showing, .ad-interrupting) {
+  :is(#movie_player, #shorts-player):not(.ytp-fullscreen, .ytp-player-minimized, .ad-showing, .ad-interrupting) {
   background-color: #000 !important;
 
   & video.html5-main-video {
